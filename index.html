@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guru Nanak College, Dhanbad — PBAS Proforma (CAS 2010)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .step-btn.active { background-color: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
+    .upload-zone.hidden-by-admin { display: none !important; }
+    .input-field {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 0.5rem;
+      padding: 0.5rem 0.75rem; font-size: 0.875rem; background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-field:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30,58,138,0.12); }
+    .tbl-input {
+      width: 100%; min-width: 90px; border: 1px solid #cbd5e1; border-radius: 0.375rem;
+      padding: 0.35rem 0.5rem; font-size: 0.8125rem; background: #ffffff;
+    }
+    .tbl-input:focus { outline: none; border-color: #1e3a8a; }
+    .tbl-num { min-width: 72px; text-align: right; }
+
+    /* Print View Styles (Official A4 PBAS Proforma Pages 1-9) */
+    #printSheet { display: none; }
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; font-family: 'Times New Roman', Georgia, serif !important; font-size: 11pt !important; }
+      #appShell, #adminModal, #successModal, #toastBox { display: none !important; }
+      #printSheet { display: block !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .p-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px 0; font-size: 9.5pt; }
+      .p-table th, .p-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; text-align: left; }
+      .p-table th { background: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700; }
+      .p-sec { font-weight: 700; text-decoration: underline; margin: 14px 0 6px 0; font-size: 11.5pt; page-break-after: avoid; }
+      .p-sub { font-weight: 700; margin: 10px 0 4px 0; font-size: 10.5pt; page-break-after: avoid; }
+      .p-break { page-break-before: always; }
+      .p-avoid { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="flex-1 flex flex-col">
+
+    <!-- Institutional Header -->
+    <header class="bg-gradient-to-r from-[#172554] via-[#1e3a8a] to-[#1e2952] text-white border-b-4 border-red-600 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center gap-4">
+        <div class="bg-white p-1.5 rounded-xl shadow-sm shrink-0">
+          <img src="logo.jpeg" alt="Guru Nanak College, Dhanbad Logo" class="w-16 h-16 sm:w-20 sm:h-20 object-contain" />
+        </div>
+        <div class="text-center sm:text-left flex-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200 text-xs font-medium mb-1">
+            <span>Career Advancement Scheme (CAS 2010)</span>
+            <span>•</span>
+            <span>w.e.f. 01.01.2009</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Guru Nanak College, Dhanbad</h1>
+          <p class="text-xs sm:text-sm text-blue-100 mt-0.5">PBAS Proforma-cum-Application Format for Promotion of Teachers (Affiliated to BBMKU, Dhanbad)</p>
+          <p class="text-[11px] sm:text-xs text-blue-200 mt-0.5">As per Notification by Dept. of Higher &amp; Technical Education, Govt. of Jharkhand: पत्रांक–05/वि01–87/2016–2083, दिनांक–15-12-2022</p>
+        </div>
+        <div class="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 shrink-0">
+          <span id="uploadStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-100 border border-emerald-400/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            PDF Uploads: Enabled
+          </span>
+          <div class="flex gap-2">
+            <button type="button" id="btnSaveDraftTop" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/15 hover:bg-white/25 text-white transition">Save Draft</button>
+            <button type="button" id="btnPrintTop" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold transition">Print / PDF</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Live API Summary Strip + Step Navigation -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-6xl mx-auto px-4 py-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <nav id="stepNav" class="flex flex-wrap gap-1.5" aria-label="Form Sections">
+            <button type="button" data-step="0" class="step-btn active px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 transition">1. Part-A: General Info</button>
+            <button type="button" data-step="1" class="step-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">2. Qualifications &amp; Exp.</button>
+            <button type="button" data-step="2" class="step-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">3. Part-B: Cat I &amp; II</button>
+            <button type="button" data-step="3" class="step-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">4. Part-B: Cat III (API)</button>
+            <button type="button" data-step="4" class="step-btn px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 transition">5. Part-C &amp; Submit</button>
+          </nav>
+          <div class="flex items-center gap-2 text-xs bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span class="text-slate-500">Live API:</span>
+            <span class="font-semibold text-blue-900">Cat I+II: <span id="stripCat12">0</span></span>
+            <span class="text-slate-300">|</span>
+            <span class="font-semibold text-red-700">Cat III: <span id="stripCat3">0</span></span>
+          </div>
+        </div>
+        <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+          <div id="progressBar" class="bg-blue-800 h-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Form Container -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+      <form id="casForm" novalidate>
+
+        <!-- ==================== STEP 0: PROMOTION LEVEL & PART-A (1-19) ==================== -->
+        <section id="step-0" class="form-step space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-blue-950 border-b border-slate-200 pb-2 mb-4">Level of Promotion &amp; University Details</h2>
+
+            <div class="mb-5">
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Select Level of Promotion <span class="text-red-600">*</span></label>
+              <div class="space-y-2" id="promotionLevelGroup">
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition">
+                  <input type="radio" name="promotionLevel" value="1. Assistant Professor (Stage 1 to Stage 2) [AGP - 6000 to 7000]" class="mt-1 accent-blue-900" required />
+                  <span class="text-sm"><span class="font-semibold">1.</span> Assistant Professor (Stage 1 to Stage 2) <span class="text-blue-800 font-medium">[AGP - 6000 to 7000]</span></span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition">
+                  <input type="radio" name="promotionLevel" value="2. Assistant Professor (Stage 2 to Stage 3) [AGP - 7000 to 8000]" class="mt-1 accent-blue-900" />
+                  <span class="text-sm"><span class="font-semibold">2.</span> Assistant Professor (Stage 2 to Stage 3) <span class="text-blue-800 font-medium">[AGP - 7000 to 8000]</span></span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition">
+                  <input type="radio" name="promotionLevel" value="3. Assistant Professor (Stage 3) to Associate Professor (Stage 4) [AGP - 8000 to 9000]" class="mt-1 accent-blue-900" />
+                  <span class="text-sm"><span class="font-semibold">3.</span> Assistant Professor (Stage 3) to Associate Professor (Stage 4) <span class="text-blue-800 font-medium">[AGP - 8000 to 9000]</span></span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition">
+                  <input type="radio" name="promotionLevel" value="4. Associate Professor (Stage 4) to Professor (Stage 5) [AGP - 9000 to 10000]" class="mt-1 accent-blue-900" />
+                  <span class="text-sm"><span class="font-semibold">4.</span> Associate Professor (Stage 4) to Professor (Stage 5) <span class="text-blue-800 font-medium">[AGP - 9000 to 10000]</span></span>
+                </label>
+                <label class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition">
+                  <input type="radio" name="promotionLevel" value="5. Professor (Stage 5) to Senior Professor (Stage 6) [AGP - 10000 to 12000]" class="mt-1 accent-blue-900" />
+                  <span class="text-sm"><span class="font-semibold">5.</span> Professor (Stage 5) to Senior Professor (Stage 6) <span class="text-blue-800 font-medium">[AGP - 10000 to 12000]</span></span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="universityName" class="block text-sm font-semibold text-slate-700 mb-1">Name of University <span class="text-red-600">*</span></label>
+              <input id="universityName" name="universityName" type="text" class="input-field" value="Binod Bihari Mahto Koyalanchal University, Dhanbad" required />
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-lg font-bold text-blue-950 border-b border-slate-200 pb-2 mb-4">PART-A: General Information and Academic Background (Items 1–19)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="applicantName" class="block text-sm font-medium text-slate-700 mb-1">1. Name of applicant <span class="text-red-600">*</span></label>
+                <input id="applicantName" name="applicantName" type="text" class="input-field" placeholder="Full Name (in BLOCK letters)" required />
+              </div>
+              <div>
+                <label for="fathersName" class="block text-sm font-medium text-slate-700 mb-1">2. Father's Name <span class="text-red-600">*</span></label>
+                <input id="fathersName" name="fathersName" type="text" class="input-field" placeholder="Father's Full Name" required />
+              </div>
+              <div>
+                <label for="subject" class="block text-sm font-medium text-slate-700 mb-1">3. Subject <span class="text-red-600">*</span></label>
+                <input id="subject" name="subject" type="text" class="input-field" placeholder="e.g., History, Commerce, English, BCA" required />
+              </div>
+              <div>
+                <label for="collegeDept" class="block text-sm font-medium text-slate-700 mb-1">4. College / University Department <span class="text-red-600">*</span></label>
+                <input id="collegeDept" name="collegeDept" type="text" class="input-field" value="Guru Nanak College, Dhanbad" required />
+              </div>
+              <div>
+                <label for="substantiveDate" class="block text-sm font-medium text-slate-700 mb-1">5. Date of substantive appointment (as per pay fixation by HRD, Govt. of Jharkhand) <span class="text-red-600">*</span></label>
+                <input id="substantiveDate" name="substantiveDate" type="date" class="input-field" required />
+              </div>
+              <div>
+                <label for="lastPromotionDate" class="block text-sm font-medium text-slate-700 mb-1">6. Date of last promotion recommended by the Commission (as per university notification)</label>
+                <input id="lastPromotionDate" name="lastPromotionDate" type="date" class="input-field" />
+              </div>
+              <div>
+                <label for="currentDesignation" class="block text-sm font-medium text-slate-700 mb-1">7. Current Designation and Grade Pay (as per pay fixation by HRD, Govt. of Jharkhand) <span class="text-red-600">*</span></label>
+                <input id="currentDesignation" name="currentDesignation" type="text" class="input-field" placeholder="e.g., Assistant Professor, AGP 6000" required />
+              </div>
+              <div>
+                <label for="appliedPosition" class="block text-sm font-medium text-slate-700 mb-1">8. Which position and grade pay are you an applicant under CAS? <span class="text-red-600">*</span></label>
+                <input id="appliedPosition" name="appliedPosition" type="text" class="input-field" placeholder="e.g., Assistant Professor (Stage 2), AGP 7000" required />
+              </div>
+              <div>
+                <label for="eligibilityDate" class="block text-sm font-medium text-slate-700 mb-1">9. Date of eligibility for promotion <span class="text-red-600">*</span></label>
+                <input id="eligibilityDate" name="eligibilityDate" type="date" class="input-field" required />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="assessmentFrom" class="block text-sm font-medium text-slate-700 mb-1">10. Assessment (From) <span class="text-red-600">*</span></label>
+                  <input id="assessmentFrom" name="assessmentFrom" type="date" class="input-field" required />
+                </div>
+                <div>
+                  <label for="assessmentTo" class="block text-sm font-medium text-slate-700 mb-1">10. Assessment (To) <span class="text-red-600">*</span></label>
+                  <input id="assessmentTo" name="assessmentTo" type="date" class="input-field" required />
+                </div>
+              </div>
+              <div>
+                <label for="dob" class="block text-sm font-medium text-slate-700 mb-1">11. Date of Birth <span class="text-red-600">*</span></label>
+                <input id="dob" name="dob" type="date" class="input-field" required />
+              </div>
+              <div>
+                <label for="sex" class="block text-sm font-medium text-slate-700 mb-1">12. Sex <span class="text-red-600">*</span></label>
+                <select id="sex" name="sex" class="input-field" required>
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="maritalStatus" class="block text-sm font-medium text-slate-700 mb-1">13. Marital Status</label>
+                <select id="maritalStatus" name="maritalStatus" class="input-field">
+                  <option value="">Select</option>
+                  <option value="Married">Married</option>
+                  <option value="Unmarried">Unmarried</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div>
+                <label for="nationality" class="block text-sm font-medium text-slate-700 mb-1">14. Nationality</label>
+                <input id="nationality" name="nationality" type="text" class="input-field" value="Indian" />
+              </div>
+              <div>
+                <label for="category" class="block text-sm font-medium text-slate-700 mb-1">15. Indicate whether belongs to SC/ST/OBC category</label>
+                <select id="category" name="category" class="input-field">
+                  <option value="General">General (Unreserved)</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="OBC">OBC</option>
+                  <option value="EWS">EWS</option>
+                </select>
+              </div>
+              <div>
+                <label for="contactNumber" class="block text-sm font-medium text-slate-700 mb-1">18. Contact Number <span class="text-red-600">*</span></label>
+                <input id="contactNumber" name="contactNumber" type="tel" class="input-field" placeholder="10-digit mobile number" required />
+              </div>
+              <div class="md:col-span-2">
+                <label for="email" class="block text-sm font-medium text-slate-700 mb-1">19. Email Id <span class="text-red-600">*</span></label>
+                <input id="email" name="email" type="email" class="input-field" placeholder="name@example.com" required />
+              </div>
+            </div>
+
+            <!-- Addresses (16 & 17) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5 pt-4 border-t border-slate-200">
+              <div class="space-y-3">
+                <h3 class="text-sm font-bold text-slate-800">16. Address for Correspondence (with Pin code)</h3>
+                <textarea id="corrAddress" name="corrAddress" rows="2" class="input-field" placeholder="House No., Street, Locality"></textarea>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="corrDistrict" name="corrDistrict" type="text" class="input-field" placeholder="District" value="Dhanbad" />
+                  <input id="corrState" name="corrState" type="text" class="input-field" placeholder="State" value="Jharkhand" />
+                  <input id="corrPin" name="corrPin" type="text" class="input-field" placeholder="PIN" />
+                </div>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-sm font-bold text-slate-800">17. Permanent Address (if different from Sl. No. 16)</h3>
+                  <label class="inline-flex items-center gap-1.5 text-xs text-blue-800 font-medium cursor-pointer">
+                    <input type="checkbox" id="sameAddressCheck" class="accent-blue-900" />
+                    Same as above
+                  </label>
+                </div>
+                <textarea id="permAddress" name="permAddress" rows="2" class="input-field" placeholder="House No., Street, Locality"></textarea>
+                <div class="grid grid-cols-3 gap-2">
+                  <input id="permDistrict" name="permDistrict" type="text" class="input-field" placeholder="District" />
+                  <input id="permState" name="permState" type="text" class="input-field" placeholder="State" />
+                  <input id="permPin" name="permPin" type="text" class="input-field" placeholder="PIN" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STEP 1: PART-A QUALIFICATIONS, EXP & COURSES (20-28) ==================== -->
+        <section id="step-1" class="form-step hidden space-y-6">
+
+          <!-- 20. Academic Qualifications -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-blue-950 mb-3">20. Academic Qualifications (Matric till Post-Graduation)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <th class="border border-slate-200 p-2 text-left">Examination</th>
+                    <th class="border border-slate-200 p-2 text-left">Board / University</th>
+                    <th class="border border-slate-200 p-2 text-left">Year of Passing</th>
+                    <th class="border border-slate-200 p-2 text-left">% of Marks</th>
+                    <th class="border border-slate-200 p-2 text-left">Div. / Grade</th>
+                    <th class="border border-slate-200 p-2 text-left">Subjects</th>
+                  </tr>
+                </thead>
+                <tbody id="acadQualBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 21. Research Degrees -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <h2 class="text-base sm:text-lg font-bold text-blue-950 mb-3">21. Research Degree(s)</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <th class="border border-slate-200 p-2 text-left">Degree</th>
+                    <th class="border border-slate-200 p-2 text-left">Title</th>
+                    <th class="border border-slate-200 p-2 text-left">Date of Award</th>
+                    <th class="border border-slate-200 p-2 text-left">University / Institute</th>
+                  </tr>
+                </thead>
+                <tbody id="researchDegBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 22-26 Experience & Specialisation -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">22. Period of Teaching Experience</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="teachingYears" name="teachingYears" type="number" min="0" class="input-field" placeholder="Years" />
+                  <input id="teachingMonths" name="teachingMonths" type="number" min="0" max="11" class="input-field" placeholder="Months" />
+                </div>
+              </div>
+              <div>
+                <label for="researchExpYears" class="block text-sm font-semibold text-slate-700 mb-1">24. Period of Research experience excluding M.Phil./Ph.D. (in years)</label>
+                <input id="researchExpYears" name="researchExpYears" type="text" class="input-field" placeholder="e.g., 3 Years" />
+              </div>
+              <div>
+                <label for="postDocYears" class="block text-sm font-semibold text-slate-700 mb-1">25. Post-Doctoral Research experience (Research Scientist, Associate etc.) in years</label>
+                <input id="postDocYears" name="postDocYears" type="text" class="input-field" placeholder="e.g., 1 Year or Nil" />
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-1">26. Fields of Specialisation under the Subject/Discipline</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="specialisationA" name="specialisationA" type="text" class="input-field" placeholder="(a) Specialisation 1" />
+                  <input id="specialisationB" name="specialisationB" type="text" class="input-field" placeholder="(b) Specialisation 2" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 23. Details of Teaching Experience -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm sm:text-base font-bold text-blue-950">23. Details of Teaching Experience (chronologically from initial appointment to present)</h3>
+                <button type="button" data-add-table="teachingExp" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_teachingExp"></table></div>
+            </div>
+
+            <!-- 27. Post held after joining the University -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm sm:text-base font-bold text-blue-950">27. Post held after joining the University</h3>
+                <button type="button" data-add-table="postHeld" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_postHeld"></table></div>
+            </div>
+          </div>
+
+          <!-- 28. Orientation / Refresher / FDP Courses -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 class="text-base sm:text-lg font-bold text-blue-950 border-b border-slate-200 pb-2">28. Orientation / Refresher / FDP Course Details</h2>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-semibold text-slate-800">28(a). Orientation Course Details (for promotion from Stage 1 to Stage 2)</h3>
+                <button type="button" data-add-table="orientation" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_orientation"></table></div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-semibold text-slate-800">28(b). Refresher Course Details (for promotion from Stage 1 to Stage 2)</h3>
+                <button type="button" data-add-table="refresher12" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_refresher12"></table></div>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="text-sm font-semibold text-slate-800">28(c). Refresher Courses / Methodology Workshops / Training / TLE / Soft Skill / FDP (Stage 2→3 or Stage 3→4)</h3>
+                <button type="button" data-add-table="refresher24" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_refresher24"></table></div>
+            </div>
+
+            <!-- Admin-Controlled PDF Upload Box (Part A) -->
+            <div class="upload-zone bg-blue-50/70 border border-dashed border-blue-300 rounded-xl p-4">
+              <label class="block text-sm font-semibold text-blue-950 mb-1">Upload Self-Attested Part-A Certificates (PDF / JPG, Max 5 MB each)</label>
+              <p class="text-xs text-slate-600 mb-2">Pay fixation, appointment/promotion notifications, degree certificates, orientation/refresher certificates.</p>
+              <input type="file" data-upload-section="PartA_Certificates" multiple accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+              <div class="file-list mt-2 flex flex-wrap gap-1.5" data-list-section="PartA_Certificates"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STEP 2: PART-B CATEGORY I & II ==================== -->
+        <section id="step-2" class="form-step hidden space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-blue-950">PART-B: CATEGORY I — Teaching, Learning and Evaluation Related Activities</h2>
+              <span id="cat1Badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Min Required: 75 / Max: 125</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <th class="border border-slate-200 p-2.5 w-12">Sl.</th>
+                    <th class="border border-slate-200 p-2.5 text-left">Nature of Activity</th>
+                    <th class="border border-slate-200 p-2.5 w-28 text-center">Max Score / Year</th>
+                    <th class="border border-slate-200 p-2.5 w-40 text-right">Annual Average API Score</th>
+                  </tr>
+                </thead>
+                <tbody id="cat1Body"></tbody>
+                <tfoot>
+                  <tr class="bg-blue-50 font-bold text-blue-950">
+                    <td colspan="2" class="border border-slate-200 p-2.5 text-right">Total Score (Minimum API Score required = 75)</td>
+                    <td class="border border-slate-200 p-2.5 text-center">125</td>
+                    <td class="border border-slate-200 p-2.5 text-right text-base" id="cat1TotalCell">0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2 mb-4">
+              <h2 class="text-base sm:text-lg font-bold text-blue-950">CATEGORY II — Co-Curricular, Extension &amp; Professional Development Related Activities</h2>
+              <span id="cat2Badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Min Required: 15 / Max: 50</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+                    <th class="border border-slate-200 p-2.5 w-12">Sl.</th>
+                    <th class="border border-slate-200 p-2.5 text-left">Nature of Activity</th>
+                    <th class="border border-slate-200 p-2.5 w-28 text-center">Max Score / Year</th>
+                    <th class="border border-slate-200 p-2.5 w-40 text-right">Annual Average API Score</th>
+                  </tr>
+                </thead>
+                <tbody id="cat2Body"></tbody>
+                <tfoot>
+                  <tr class="bg-blue-50 font-bold text-blue-950">
+                    <td colspan="2" class="border border-slate-200 p-2.5 text-right">Total Score (Minimum API Score required = 15)</td>
+                    <td class="border border-slate-200 p-2.5 text-center">50</td>
+                    <td class="border border-slate-200 p-2.5 text-right text-base" id="cat2TotalCell">0</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold text-slate-800">Total API Score Under Category I + II (For Assessment Period)</p>
+                <p class="text-xs text-slate-600 mt-0.5">Note: Teacher may score 10 points from either Category-I or Category-II to achieve the minimum score required under Category I+II (100/year).</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="text-right">
+                  <div class="text-xs text-slate-500">Claimed by Applicant</div>
+                  <div id="cat12TotalCell" class="text-2xl font-bold text-blue-900">0</div>
+                </div>
+                <span id="cat12Status" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Below 100</span>
+              </div>
+            </div>
+
+            <div class="upload-zone mt-4 bg-blue-50/70 border border-dashed border-blue-300 rounded-xl p-4">
+              <label class="block text-sm font-semibold text-blue-950 mb-1">Upload Category I &amp; II Supporting Proofs (Optional PDF/JPG)</label>
+              <input type="file" data-upload-section="Cat1_Cat2_Proofs" multiple accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+              <div class="file-list mt-2 flex flex-wrap gap-1.5" data-list-section="Cat1_Cat2_Proofs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STEP 3: PART-B CATEGORY III (RESEARCH & ACADEMIC) ==================== -->
+        <section id="step-3" class="form-step hidden space-y-5">
+          <div class="bg-blue-950 text-white rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold">CATEGORY-III: Research and Academic Contributions</h2>
+              <p class="text-xs text-blue-200 mt-0.5">Add as many rows as needed in each section. Totals update automatically.</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <div class="bg-white/10 px-3 py-1.5 rounded-lg">III-A: <strong id="sum3A">0</strong></div>
+              <div class="bg-white/10 px-3 py-1.5 rounded-lg">III-B: <strong id="sum3B">0</strong></div>
+              <div class="bg-white/10 px-3 py-1.5 rounded-lg">III-C: <strong id="sum3C">0</strong></div>
+              <div class="bg-white/10 px-3 py-1.5 rounded-lg">III-D: <strong id="sum3D">0</strong></div>
+              <div class="bg-white/10 px-3 py-1.5 rounded-lg">III-E: <strong id="sum3E">0</strong></div>
+              <div class="bg-amber-400 text-slate-950 px-3 py-1.5 rounded-lg font-bold">Total Cat III: <span id="sum3All">0</span></div>
+            </div>
+          </div>
+
+          <!-- Dynamic Category III Cards Rendered by JS -->
+          <div id="cat3Container" class="space-y-5"></div>
+
+          <!-- Category III Final Summary Box (Page 8) -->
+          <div class="bg-white rounded-xl border-2 border-blue-900/20 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-bold text-blue-950 mb-3">Total API Score Under Category III (III A + III B + III C + III D + III E)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-lg bg-blue-50 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-900 uppercase">(i) For Assessment Period (Claimed by Applicant)</div>
+                <div id="cat3AssessmentDisplay" class="text-3xl font-bold text-blue-950 mt-1">0</div>
+                <div class="text-xs text-slate-500 mt-1">Verified by Principal/Registrar: <em>(For office use on printed form)</em></div>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                <label for="cat3TwoStages" class="block text-xs font-semibold text-slate-700 uppercase mb-1">(ii) Over two previous stages, taken together</label>
+                <p class="text-[11px] text-slate-500 mb-2">(Fill only if required total API Score under Category III is not fulfilled in (i) above)</p>
+                <input id="cat3TwoStages" name="cat3TwoStages" type="number" step="0.5" min="0" class="input-field" placeholder="Optional API score" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== STEP 4: PART-C OTHER INFO, DECLARATION & SUBMIT ==================== -->
+        <section id="step-4" class="form-step hidden space-y-6">
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+            <h2 class="text-base sm:text-lg font-bold text-blue-950 border-b border-slate-200 pb-2">PART-C: Other Relevant Information</h2>
+
+            <!-- 1. Earlier Promotion Denied -->
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-sm font-semibold text-slate-800">1. Did the applicant apply for any promotion earlier, which was denied?</label>
+              <div class="flex gap-4">
+                <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="earlierDenied" value="No" checked class="accent-blue-900" /> No</label>
+                <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="earlierDenied" value="Yes" class="accent-blue-900" /> Yes</label>
+              </div>
+              <div id="deniedDetailsBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <input id="deniedPost" name="deniedPost" type="text" class="input-field" placeholder="Name of the post applied for" />
+                <input id="deniedYear" name="deniedYear" type="text" class="input-field" placeholder="Year in which applied" />
+              </div>
+            </div>
+
+            <!-- 2. Disciplinary Action -->
+            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+              <label class="block text-sm font-semibold text-slate-800">2. Whether any disciplinary action has been taken against you? If yes, please give details.</label>
+              <div class="flex gap-4">
+                <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="disciplinaryAction" value="No" checked class="accent-blue-900" /> No</label>
+                <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="radio" name="disciplinaryAction" value="Yes" class="accent-blue-900" /> Yes</label>
+              </div>
+              <div id="disciplinaryDetailsBox" class="hidden pt-1">
+                <textarea id="disciplinaryDetails" name="disciplinaryDetails" rows="2" class="input-field" placeholder="Provide details of disciplinary action"></textarea>
+              </div>
+            </div>
+
+            <!-- 3. Other Credentials / Awards -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="text-sm font-semibold text-slate-800">3. Details of any other credentials, significant contributions, awards received etc. (not mentioned earlier)</label>
+                <button type="button" data-add-table="otherAwards" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+              </div>
+              <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_otherAwards"></table></div>
+            </div>
+
+            <!-- Enclosures -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-200">
+              <div>
+                <label for="totalCertificates" class="block text-sm font-semibold text-slate-800 mb-1">Total no. of Certificates / testimonials attached</label>
+                <input id="totalCertificates" name="totalCertificates" type="number" min="0" class="input-field" placeholder="e.g., 12" />
+              </div>
+              <div class="md:col-span-2">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-sm font-semibold text-slate-800">List of Enclosures (Self-attested documents)</label>
+                  <button type="button" data-add-table="enclosures" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Item</button>
+                </div>
+                <div class="overflow-x-auto"><table class="w-full text-sm border-collapse" id="tbl_enclosures"></table></div>
+              </div>
+            </div>
+
+            <!-- Consolidated Upload (Admin-Controlled) -->
+            <div class="upload-zone bg-blue-50/70 border border-dashed border-blue-300 rounded-xl p-4">
+              <label class="block text-sm font-semibold text-blue-950 mb-1">Upload Consolidated / Additional Self-Attested Enclosures (PDF / JPG)</label>
+              <p class="text-xs text-slate-600 mb-2">Attach any remaining self-attested testimonials, award certificates, or combined PDF.</p>
+              <input type="file" data-upload-section="PartC_Enclosures" multiple accept=".pdf,.jpg,.jpeg,.png" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+              <div class="file-list mt-2 flex flex-wrap gap-1.5" data-list-section="PartC_Enclosures"></div>
+            </div>
+          </div>
+
+          <!-- Declaration & Final Review -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <h2 class="text-base sm:text-lg font-bold text-blue-950 border-b border-slate-200 pb-2">Applicant Declaration &amp; Final Submission</h2>
+            <label class="flex items-start gap-3 p-4 rounded-lg bg-amber-50 border border-amber-200 cursor-pointer">
+              <input type="checkbox" id="declarationCheck" class="mt-1 w-4 h-4 accent-blue-900 shrink-0" required />
+              <span class="text-sm text-slate-800 leading-relaxed">
+                <strong>Certified</strong> that the information furnished in the aforesaid paragraphs and the documentary evidence furnished are true and correct. For any omission and commission or wrong information, I shall be held solely responsible.
+              </span>
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="declDate" class="block text-sm font-medium text-slate-700 mb-1">Date <span class="text-red-600">*</span></label>
+                <input id="declDate" name="declDate" type="date" class="input-field" required />
+              </div>
+              <div>
+                <label for="declPlace" class="block text-sm font-medium text-slate-700 mb-1">Place <span class="text-red-600">*</span></label>
+                <input id="declPlace" name="declPlace" type="text" class="input-field" value="Dhanbad" required />
+              </div>
+            </div>
+
+            <!-- Final Submit Bar -->
+            <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" id="btnPrintFinal" class="px-4 py-2.5 text-sm font-semibold rounded-xl border border-blue-900 text-blue-900 hover:bg-blue-50 transition">
+                Preview / Print Official A4 PBAS Form
+              </button>
+              <button type="submit" id="btnSubmitForm" class="px-6 py-2.5 text-sm font-bold rounded-xl bg-blue-900 hover:bg-blue-800 text-white shadow-md transition">
+                Submit CAS 2010 Application
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step Prev / Next Footer Bar -->
+        <div class="mt-6 flex items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <button type="button" id="btnPrevStep" class="px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 transition" disabled>← Previous</button>
+          <span id="stepCounter" class="text-xs sm:text-sm font-medium text-slate-500">Step 1 of 5</span>
+          <button type="button" id="btnNextStep" class="px-5 py-2 text-sm font-semibold rounded-lg bg-blue-900 text-white hover:bg-blue-800 transition">Next Section →</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Footer with Discreet Admin Settings Link -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 px-4 mt-8">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div>© Guru Nanak College, Dhanbad • PBAS Proforma (CAS 2010) Portal • Pages 1–9 (Applicant Copy)</div>
+        <div class="flex items-center gap-4">
+          <button type="button" id="btnClearDraft" class="hover:text-white underline">Reset Form</button>
+          <button type="button" id="btnOpenAdmin" class="inline-flex items-center gap-1 hover:text-amber-300 font-medium transition">
+            <span>🔒 Admin Controls</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADMIN SETTINGS MODAL (PIN-PROTECTED) -->
+  <div id="adminModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base font-bold text-blue-950">🔒 Admin Controls — GNC Dhanbad</h3>
+        <button type="button" id="btnCloseAdmin" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="adminPinView" class="space-y-3">
+        <p class="text-xs text-slate-600">Enter Admin PIN to enable/disable PDF uploads or configure the Google Sheets backend.</p>
+        <input id="adminPinInput" type="password" class="input-field" placeholder="Enter Admin PIN (default: GNC@2026)" />
+        <p id="adminPinError" class="text-xs text-red-600 hidden">Incorrect Admin PIN.</p>
+        <button type="button" id="btnUnlockAdmin" class="w-full py-2 text-sm font-semibold rounded-lg bg-blue-900 hover:bg-blue-800 text-white transition">Unlock Admin Panel</button>
+      </div>
+
+      <!-- Unlocked Controls -->
+      <div id="adminControlsView" class="hidden space-y-4">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-slate-800">PDF / Certificate Upload Option</div>
+            <div class="text-xs text-slate-500">Toggle ON to show upload boxes, OFF to hide them from teachers.</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="adminUploadToggle" class="sr-only peer" checked />
+            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full"></div>
+          </label>
+        </div>
+
+        <div>
+          <label for="adminScriptUrl" class="block text-xs font-semibold text-slate-700 mb-1">Google Apps Script Web App URL (Optional Live Backend)</label>
+          <input id="adminScriptUrl" type="url" class="input-field text-xs" placeholder="https://script.google.com/macros/s/.../exec" />
+          <p class="text-[11px] text-slate-500 mt-1">When connected, toggling PDF Uploads also updates the Google Sheet <code>Settings</code> tab for all teachers.</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+          <button type="button" id="btnLockAdmin" class="px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">Lock</button>
+          <button type="button" id="btnSaveAdmin" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-900 hover:bg-blue-800 text-white">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMISSION SUCCESS MODAL -->
+  <div id="successModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold shrink-0">✓</div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Application Ready / Submitted</h3>
+          <p id="successSubMsg" class="text-xs text-slate-600">Application ID generated successfully.</p>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-1">
+        <div><strong>Application ID:</strong> <span id="resAppId" class="font-mono text-blue-900 font-bold"></span></div>
+        <div><strong>Applicant:</strong> <span id="resName"></span></div>
+        <div><strong>Category I + II API:</strong> <span id="resCat12"></span> | <strong>Category III API:</strong> <span id="resCat3"></span></div>
+        <div id="resStorageNote" class="text-xs text-slate-600 pt-1"></div>
+      </div>
+      <div class="flex flex-wrap justify-end gap-2 pt-2">
+        <button type="button" id="btnDownloadJson" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100">Download JSON Backup</button>
+        <button type="button" id="btnPrintFromSuccess" class="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950">Print / Save Official PDF</button>
+        <button type="button" id="btnCloseSuccess" class="px-3.5 py-2 text-xs font-semibold rounded-lg bg-blue-900 hover:bg-blue-800 text-white">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm shadow-lg"></div>
+
+  <!-- OFFICIAL PRINT-ONLY A4 PBAS PROFORMA (PAGES 1–9) -->
+  <div id="printSheet"></div>
+
+  <script>
+    // =========================================================================
+    // ADMIN DEFAULT CONFIGURATION (Edit scriptUrl after deploying Code.gs)
+    // =========================================================================
+    const DEFAULT_CONFIG = {
+      scriptUrl: '',           // Paste your deployed Google Apps Script Web App URL here
+      enablePdfUpload: true,   // Set false to disable PDF/certificate upload boxes by default
+      adminPin: 'GNC@2026'     // Secret Admin PIN for in-page Admin Controls
+    };
+
+    const DRAFT_KEY = 'gnc_cas2010_draft_v1';
+    const CONFIG_KEY = 'gnc_cas2010_admin_cfg_v1';
+
+    let appConfig = Object.assign({}, DEFAULT_CONFIG);
+    let currentStep = 0;
+    const totalSteps = 5;
+    let uploadedFiles = {}; // { sectionKey: [{ name, size, mimeType, base64, section }] }
+    let lastSubmittedRecord = null;
+
+    // =========================================================================
+    // SCHEMA DEFINITIONS (Exact match to CAS 2010 PDF Pages 1-9)
+    // =========================================================================
+    const ACAD_EXAMS = [
+      'High School / Matric',
+      'Intermediate / +2',
+      'Graduation',
+      'Post-Graduation',
+      'JRF / NET / SLET',
+      'Other Exams (if any)'
+    ];
+    const RESEARCH_DEGREES = ['M.Phil / M.Tech.', 'Ph.D. / D.Phil.', 'D.Sc. / D.Litt.'];
+
+    const CAT1_ITEMS = [
+      { sl: '1.', text: 'Lectures, seminars, tutorials, practical, contact hours undertaken taken as percentage of lectures allocated', max: 50 },
+      { sl: '2.', text: 'Lectures or other teaching duties in excess of the UGC norms', max: 10 },
+      { sl: '3.', text: 'Preparation and Imparting of knowledge / instruction as per curriculum; syllabus enrichment by providing additional resources to students', max: 20 },
+      { sl: '4.', text: 'Use of participatory and innovative teaching-learning methodologies; updating of subject content, course improvement etc.', max: 20 },
+      { sl: '5.', text: 'Examination duties (Invigilation; question paper setting, evaluation/assessment of answer scripts) as per allotment.', max: 25 }
+    ];
+
+    const CAT2_ITEMS = [
+      { sl: '1.', text: 'Student related co-curricular, extension and field based activities (such as extension work through NSS/NCC and other channels, cultural activities, subject related events, advisement and counseling)', max: 20 },
+      { sl: '2.', text: 'Contribution to Corporate life and management of the department and institution through participation in academic and administrative committees and Responsibilities.', max: 15 },
+      { sl: '3.', text: 'Professional Development activities (such as participation in seminars, conferences, short term, training courses, talks, lectures, membership of associations, dissemination and general articles, not covered in Category III below)', max: 15 }
+    ];
+
+    const DYNAMIC_TABLES = {
+      teachingExp: {
+        cols: [
+          { k: 'inst', label: 'Name of Univ./College/Dept.' },
+          { k: 'post', label: 'Name of Post' },
+          { k: 'from', label: 'From (DD/MM/YYYY)', type: 'date' },
+          { k: 'to', label: 'To (DD/MM/YYYY)', type: 'date' },
+          { k: 'remarks', label: 'Remarks' }
+        ]
+      },
+      postHeld: {
+        cols: [
+          { k: 'inst', label: 'Univ./College/Dept.' },
+          { k: 'post', label: 'Name of Post' },
+          { k: 'from', label: 'From', type: 'date' },
+          { k: 'to', label: 'To', type: 'date' },
+          { k: 'duties', label: 'Nature of Duties' },
+          { k: 'period', label: 'Total Period' },
+          { k: 'remarks', label: 'Remarks' }
+        ]
+      },
+      orientation: {
+        cols: [
+          { k: 'course', label: 'Name of the Course' },
+          { k: 'inst', label: 'Institution' },
+          { k: 'duration', label: 'Duration & Date' },
+          { k: 'agency', label: 'Sponsoring Agency' }
+        ]
+      },
+      refresher12: {
+        cols: [
+          { k: 'course', label: 'Name of the Course' },
+          { k: 'inst', label: 'Institution' },
+          { k: 'duration', label: 'Duration & Date' },
+          { k: 'agency', label: 'Sponsoring Agency' }
+        ]
+      },
+      refresher24: {
+        cols: [
+          { k: 'course', label: 'Name of the Course' },
+          { k: 'inst', label: 'Institution' },
+          { k: 'duration', label: 'Duration & Date' },
+          { k: 'agency', label: 'Sponsoring Agency' }
+        ]
+      },
+      otherAwards: {
+        cols: [
+          { k: 'details', label: 'Details (Mention Year, Value etc., where relevant)' }
+        ]
+      },
+      enclosures: {
+        cols: [
+          { k: 'docName', label: 'Name of Self-Attested Document / Certificate' }
+        ]
+      }
+    };
+
+    const CAT3_SECTIONS = [
+      {
+        id: 'cat3_Ai', group: 'A', title: 'A. (i) Research Papers Published in Refereed Journals',
+        note: '*Augmentation: (i) indexed journal +5 pts; (ii) impact factor 1–2 +10 pts; (iii) impact factor 2–5 +15 pts; (iv) impact factor 5–10 +25 pts.',
+        cols: [
+          { k: 'title', label: 'Title with page nos. & Year' },
+          { k: 'journal', label: 'Name of Journal' },
+          { k: 'issn', label: 'ISSN/ISBN No.' },
+          { k: 'impact', label: 'Latest Impact Factor' },
+          { k: 'authorRole', label: 'First/Principal/Corresponding Author?' },
+          { k: 'coAuthors', label: 'No. of Co-authors', type: 'number' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Aii', group: 'A', title: 'A. (ii) Research Papers Published in Non-refereed Journals',
+        note: 'Attach self-attested copy of pages of research papers where details are mentioned.',
+        cols: [
+          { k: 'title', label: 'Title with page nos. & Year' },
+          { k: 'journal', label: 'Name of Journal' },
+          { k: 'issn', label: 'ISSN/ISBN No.' },
+          { k: 'impact', label: 'Latest Impact Factor' },
+          { k: 'authorRole', label: 'First/Principal/Corresponding Author?' },
+          { k: 'coAuthors', label: 'No. of Co-authors', type: 'number' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Aiii', group: 'A', title: 'A. (iii) Full papers published in Conference Proceedings (Abstracts not to be included)',
+        note: 'Joint publications: First/Principal author & corresponding author/supervisor share 60% equally; remaining 40% shared equally by all other authors.',
+        cols: [
+          { k: 'title', label: 'Title with page nos. & Year' },
+          { k: 'proceedings', label: 'Details of Conference Proceedings' },
+          { k: 'issn', label: 'ISSN/ISBN No.' },
+          { k: 'authorRole', label: 'First/Principal/Corresponding Author?' },
+          { k: 'coAuthors', label: 'No. of Co-authors', type: 'number' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Bi', group: 'B', title: 'B. (i) Articles / Chapters published in Books',
+        cols: [
+          { k: 'title', label: 'Title with page nos. & Year' },
+          { k: 'book', label: 'Book Title & Publisher (City/Country)' },
+          { k: 'isbn', label: 'ISSN/ISBN No.' },
+          { k: 'level', label: 'International/National/State/Local' },
+          { k: 'coAuthors', label: 'No. of Co-authors', type: 'number' },
+          { k: 'mainAuthor', label: 'Main Author?' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Bii', group: 'B', title: 'B. (ii) Books published as single (Sole) author',
+        cols: [
+          { k: 'title', label: 'Title with page nos. & Year' },
+          { k: 'bookType', label: 'Type (Text/Reference) & Authorship' },
+          { k: 'publisher', label: 'Publisher Name (City/Country)' },
+          { k: 'level', label: 'International/National/State/Local' },
+          { k: 'isbn', label: 'ISSN/ISBN No.' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Ci', group: 'C', title: 'C. (i) Research Projects (Sponsored Projects carried out/ongoing)',
+        cols: [
+          { k: 'title', label: 'Title / Subject' },
+          { k: 'majorMinor', label: 'Major / Minor' },
+          { k: 'agency', label: 'Funding Agency' },
+          { k: 'commence', label: 'Date of Commencement', type: 'date' },
+          { k: 'grant', label: 'Grant Mobilized (Rs Lakhs)' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Cii', group: 'C', title: 'C. (ii) Research Projects (Consultancy Projects carried out/ongoing)',
+        cols: [
+          { k: 'title', label: 'Title / Subject' },
+          { k: 'majorMinor', label: 'Major / Minor' },
+          { k: 'agency', label: 'Funding Agency' },
+          { k: 'commence', label: 'Date of Commencement', type: 'date' },
+          { k: 'grant', label: 'Grant Mobilized (Rs Lakhs)' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Ciii', group: 'C', title: 'C. (iii) Completed Projects: Quality Evaluation',
+        cols: [
+          { k: 'title', label: 'Title / Subject of Project' },
+          { k: 'majorMinor', label: 'Major / Minor' },
+          { k: 'agency', label: 'Funding Agency' },
+          { k: 'commence', label: 'Date of Commencement', type: 'date' },
+          { k: 'complete', label: 'Date of Completion', type: 'date' },
+          { k: 'grant', label: 'Grant (Rs Lakhs)' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Civ', group: 'C', title: 'C. (iv) Project Outcome / Output',
+        cols: [
+          { k: 'title', label: 'Title / Subject' },
+          { k: 'period', label: 'Period' },
+          { k: 'agency', label: 'Funding Agency & Total Grants' },
+          { k: 'outcome', label: 'Project Outcome/Output' },
+          { k: 'patent', label: 'Patent / Tech Transfer / Product' },
+          { k: 'policy', label: 'Major Policy Doc (Central/State)' },
+          { k: 'level', label: 'National / International' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Di', group: 'D', title: 'D. (i) Research Guidance (M.Phil) (Degree Awarded Only)',
+        cols: [
+          { k: 'thesis', label: 'Title of the Thesis' },
+          { k: 'subject', label: 'Subject' },
+          { k: 'awardDate', label: 'Date of Award', type: 'date' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Dii', group: 'D', title: 'D. (ii) Research Guidance (Ph.D.)',
+        cols: [
+          { k: 'thesis', label: 'Title of the Thesis' },
+          { k: 'subject', label: 'Subject' },
+          { k: 'status', label: 'Degree Awarded / Thesis Submitted' },
+          { k: 'awardDate', label: 'Date of Award / Submission', type: 'date' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Ei', group: 'E', maxCap: 30, title: 'E. (i) Refresher courses, Methodology workshops, Training, TLE, Soft Skill & FDP (Max: 30 Points)',
+        note: 'Maximum 30 Points allowed under E(i).',
+        cols: [
+          { k: 'course', label: 'Name of the Course' },
+          { k: 'inst', label: 'Institution' },
+          { k: 'duration', label: 'Duration & Date' },
+          { k: 'agency', label: 'Sponsoring Agency' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Eii', group: 'E', title: 'E. (ii) Participation & Presentation of Research Papers in Conferences/Seminars/Workshops etc.**',
+        note: '** If a paper presented in Conference/Seminar is published in Proceedings, points accrue under III(A)(iii) and not under III(E)(ii).',
+        cols: [
+          { k: 'title', label: 'Title of Paper Presented' },
+          { k: 'conf', label: 'Title of Conference / Seminar' },
+          { k: 'org', label: 'Organized by' },
+          { k: 'level', label: 'Int./National/Regional/State/Local' },
+          { k: 'date', label: 'Date of Presentation', type: 'date' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      },
+      {
+        id: 'cat3_Eiii', group: 'E', title: 'E. (iii) Invited Lectures or Presentations for Conferences / Symposia',
+        cols: [
+          { k: 'title', label: 'Title of Lecture' },
+          { k: 'conf', label: 'Title of Conference / Seminar' },
+          { k: 'org', label: 'Organized by' },
+          { k: 'level', label: 'International / National' },
+          { k: 'date', label: 'Date of Presentation', type: 'date' },
+          { k: 'api', label: 'API Score', type: 'api' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function safeStorageGet(key) {
+      try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
+    function safeStorageSet(key, val) {
+      try { localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeStorageRemove(key) {
+      try { localStorage.removeItem(key); } catch (e) {}
+    }
+
+    // =========================================================================
+    // INITIAL TABLE BUILDERS
+    // =========================================================================
+    function buildStaticTables() {
+      // 20. Academic Qualifications
+      const acadBody = document.getElementById('acadQualBody');
+      acadBody.innerHTML = ACAD_EXAMS.map((exam, i) => `
+        <tr data-acad-row="${i}">
+          <td class="border border-slate-200 p-2 font-medium text-slate-800 whitespace-nowrap">${exam}</td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="board" class="tbl-input" placeholder="Board/Univ." /></td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="year" class="tbl-input" placeholder="YYYY" /></td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="marks" class="tbl-input" placeholder="%" /></td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="div" class="tbl-input" placeholder="1st / A" /></td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="subjects" class="tbl-input" placeholder="Subjects" /></td>
+        </tr>
+      `).join('');
+
+      // 21. Research Degrees
+      const resBody = document.getElementById('researchDegBody');
+      resBody.innerHTML = RESEARCH_DEGREES.map((deg, i) => `
+        <tr data-resdeg-row="${i}">
+          <td class="border border-slate-200 p-2 font-medium text-slate-800 whitespace-nowrap">${deg}</td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="title" class="tbl-input" placeholder="Thesis / Dissertation Title" /></td>
+          <td class="border border-slate-200 p-1.5"><input type="date" data-k="date" class="tbl-input" /></td>
+          <td class="border border-slate-200 p-1.5"><input type="text" data-k="univ" class="tbl-input" placeholder="University / Institute" /></td>
+        </tr>
+      `).join('');
+
+      // Category I
+      document.getElementById('cat1Body').innerHTML = CAT1_ITEMS.map((item, idx) => `
+        <tr>
+          <td class="border border-slate-200 p-2.5 text-center font-medium">${item.sl}</td>
+          <td class="border border-slate-200 p-2.5 text-slate-700">${item.text}</td>
+          <td class="border border-slate-200 p-2.5 text-center font-semibold text-slate-600">${item.max}</td>
+          <td class="border border-slate-200 p-2"><input type="number" min="0" max="${item.max}" step="0.5" data-cat1="${idx}" class="tbl-input tbl-num api-trigger" placeholder="0" /></td>
+        </tr>
+      `).join('');
+
+      // Category II
+      document.getElementById('cat2Body').innerHTML = CAT2_ITEMS.map((item, idx) => `
+        <tr>
+          <td class="border border-slate-200 p-2.5 text-center font-medium">${item.sl}</td>
+          <td class="border border-slate-200 p-2.5 text-slate-700">${item.text}</td>
+          <td class="border border-slate-200 p-2.5 text-center font-semibold text-slate-600">${item.max}</td>
+          <td class="border border-slate-200 p-2"><input type="number" min="0" max="${item.max}" step="0.5" data-cat2="${idx}" class="tbl-input tbl-num api-trigger" placeholder="0" /></td>
+        </tr>
+      `).join('');
+
+      // Dynamic tables in Part A & Part C
+      Object.keys(DYNAMIC_TABLES).forEach(tblKey => {
+        const tbl = document.getElementById('tbl_' + tblKey);
+        const cols = DYNAMIC_TABLES[tblKey].cols;
+        tbl.innerHTML = `
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-xs uppercase">
+              <th class="border border-slate-200 p-2 w-10">Sl.</th>
+              ${cols.map(c => `<th class="border border-slate-200 p-2 text-left">${c.label}</th>`).join('')}
+              <th class="border border-slate-200 p-2 w-10"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        `;
+        addDynamicRow(tblKey);
+      });
+
+      // Category III cards
+      const c3Wrap = document.getElementById('cat3Container');
+      c3Wrap.innerHTML = CAT3_SECTIONS.map(sec => `
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-blue-950">${sec.title}</h3>
+              ${sec.note ? `<p class="text-[11px] text-slate-500 mt-0.5">${sec.note}</p>` : ''}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-blue-900">Subtotal: <span id="sub_${sec.id}">0</span>${sec.maxCap ? ' / 30' : ''}</span>
+              <button type="button" data-add-cat3="${sec.id}" class="px-3 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100">+ Add Row</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm border-collapse" id="tbl_${sec.id}">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase">
+                  <th class="border border-slate-200 p-2 w-10">Sl.</th>
+                  ${sec.cols.map(c => `<th class="border border-slate-200 p-2 text-left">${c.label}</th>`).join('')}
+                  <th class="border border-slate-200 p-2 w-10"></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="upload-zone bg-slate-50 border border-dashed border-slate-300 rounded-lg p-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-700">Self-attested proof for ${sec.id.replace('cat3_', 'Cat III ')} (PDF/JPG):</span>
+              <input type="file" data-upload-section="${sec.id}" multiple accept=".pdf,.jpg,.jpeg,.png" class="text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-900 file:text-white hover:file:bg-blue-800 cursor-pointer" />
+            </div>
+            <div class="file-list mt-1.5 flex flex-wrap gap-1.5" data-list-section="${sec.id}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      CAT3_SECTIONS.forEach(sec => addCat3Row(sec.id));
+    }
+
+    function addDynamicRow(tblKey, rowData) {
+      const tbody = document.querySelector('#tbl_' + tblKey + ' tbody');
+      const cols = DYNAMIC_TABLES[tblKey].cols;
+      const tr = document.createElement('tr');
+      const idx = tbody.children.length + 1;
+      tr.innerHTML = `
+        <td class="border border-slate-200 p-1.5 text-center text-xs text-slate-500 row-sl">${idx}</td>
+        ${cols.map(c => {
+          const val = rowData && rowData[c.k] ? escapeHtml(rowData[c.k]) : '';
+          return `<td class="border border-slate-200 p-1.5"><input type="${c.type || 'text'}" data-k="${c.k}" value="${val}" class="tbl-input" /></td>`;
+        }).join('')}
+        <td class="border border-slate-200 p-1.5 text-center">
+          <button type="button" class="del-row-btn text-red-500 hover:text-red-700 font-bold text-sm px-1" title="Remove row">&times;</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function addCat3Row(secId, rowData) {
+      const sec = CAT3_SECTIONS.find(s => s.id === secId);
+      const tbody = document.querySelector('#tbl_' + secId + ' tbody');
+      const tr = document.createElement('tr');
+      const idx = tbody.children.length + 1;
+      tr.innerHTML = `
+        <td class="border border-slate-200 p-1.5 text-center text-xs text-slate-500 row-sl">${idx}</td>
+        ${sec.cols.map(c => {
+          const val = rowData && rowData[c.k] !== undefined ? escapeHtml(rowData[c.k]) : '';
+          if (c.type === 'api') {
+            return `<td class="border border-slate-200 p-1.5"><input type="number" step="0.5" min="0" data-k="${c.k}" value="${val}" class="tbl-input tbl-num api-trigger" placeholder="0" /></td>`;
+          }
+          return `<td class="border border-slate-200 p-1.5"><input type="${c.type || 'text'}" data-k="${c.k}" value="${val}" class="tbl-input" /></td>`;
+        }).join('')}
+        <td class="border border-slate-200 p-1.5 text-center">
+          <button type="button" class="del-row-btn text-red-500 hover:text-red-700 font-bold text-sm px-1" title="Remove row">&times;</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function renumberRows(tbody) {
+      Array.from(tbody.children).forEach((tr, i) => {
+        const sl = tr.querySelector('.row-sl');
+        if (sl) sl.textContent = i + 1;
+      });
+    }
+
+    // =========================================================================
+    // LIVE API SCORE CALCULATIONS
+    // =========================================================================
+    function recalculateAPI() {
+      let c1 = 0;
+      document.querySelectorAll('[data-cat1]').forEach(inp => {
+        let v = parseFloat(inp.value) || 0;
+        const max = parseFloat(inp.max) || 999;
+        if (v > max) { v = max; inp.value = max; }
+        c1 += v;
+      });
+
+      let c2 = 0;
+      document.querySelectorAll('[data-cat2]').forEach(inp => {
+        let v = parseFloat(inp.value) || 0;
+        const max = parseFloat(inp.max) || 999;
+        if (v > max) { v = max; inp.value = max; }
+        c2 += v;
+      });
+
+      const c12 = c1 + c2;
+      document.getElementById('cat1TotalCell').textContent = c1;
+      document.getElementById('cat2TotalCell').textContent = c2;
+      document.getElementById('cat12TotalCell').textContent = c12;
+      document.getElementById('stripCat12').textContent = c12;
+
+      const c1Badge = document.getElementById('cat1Badge');
+      c1Badge.className = c1 >= 75
+        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
+        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      c1Badge.textContent = c1 >= 75 ? `Meets Min (75) • ${c1} / 125` : `Min Required: 75 • Current: ${c1}`;
+
+      const c2Badge = document.getElementById('cat2Badge');
+      c2Badge.className = c2 >= 15
+        ? 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
+        : 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      c2Badge.textContent = c2 >= 15 ? `Meets Min (15) • ${c2} / 50` : `Min Required: 15 • Current: ${c2}`;
+
+      const c12Status = document.getElementById('cat12Status');
+      c12Status.className = c12 >= 100
+        ? 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
+        : 'px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+      c12Status.textContent = c12 >= 100 ? 'Meets Min (100/yr)' : 'Below 100/yr';
+
+      // Category III
+      const grp = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+      CAT3_SECTIONS.forEach(sec => {
+        let sub = 0;
+        document.querySelectorAll(`#tbl_${sec.id} input[data-k="api"]`).forEach(inp => {
+          sub += parseFloat(inp.value) || 0;
+        });
+        if (sec.maxCap && sub > sec.maxCap) sub = sec.maxCap;
+        const el = document.getElementById('sub_' + sec.id);
+        if (el) el.textContent = sub;
+        grp[sec.group] += sub;
+      });
+
+      const c3Total = grp.A + grp.B + grp.C + grp.D + grp.E;
+      document.getElementById('sum3A').textContent = grp.A;
+      document.getElementById('sum3B').textContent = grp.B;
+      document.getElementById('sum3C').textContent = grp.C;
+      document.getElementById('sum3D').textContent = grp.D;
+      document.getElementById('sum3E').textContent = grp.E;
+      document.getElementById('sum3All').textContent = c3Total;
+      document.getElementById('cat3AssessmentDisplay').textContent = c3Total;
+      document.getElementById('stripCat3').textContent = c3Total;
+
+      return { cat1Total: c1, cat2Total: c2, cat1Plus2: c12, cat3A: grp.A, cat3B: grp.B, cat3C: grp.C, cat3D: grp.D, cat3E: grp.E, cat3Total: c3Total };
+    }
+
+    // =========================================================================
+    // ADMIN UPLOAD TOGGLE & REMOTE CONFIG SYNC
+    // =========================================================================
+    function applyUploadVisibility() {
+      const enabled = !!appConfig.enablePdfUpload;
+      document.querySelectorAll('.upload-zone').forEach(z => {
+        z.classList.toggle('hidden-by-admin', !enabled);
+      });
+      const badge = document.getElementById('uploadStatusBadge');
+      if (enabled) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-100 border border-emerald-400/30';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>PDF Uploads: Enabled';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500/30 text-slate-200 border border-slate-400/30';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-300"></span>PDF Uploads: Disabled (Hard Copy Only)';
+      }
+    }
+
+    async function fetchRemoteConfig() {
+      if (!appConfig.scriptUrl || !appConfig.scriptUrl.startsWith('https://')) return;
+      try {
+        const res = await fetch(appConfig.scriptUrl + '?action=config');
+        const data = await res.json();
+        if (data && data.ok && typeof data.enablePdfUpload === 'boolean') {
+          appConfig.enablePdfUpload = data.enablePdfUpload;
+          applyUploadVisibility();
+        }
+      } catch (err) {
+        // Silently keep local/default config if offline or previewing
+      }
+    }
+
+    // =========================================================================
+    // FILE ATTACHMENT HANDLING (Base64 for Apps Script Drive Upload)
+    // =========================================================================
+    function handleFileSelect(input) {
+      const sec = input.getAttribute('data-upload-section');
+      if (!uploadedFiles[sec]) uploadedFiles[sec] = [];
+      const files = Array.from(input.files || []);
+      files.forEach(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          showToast(`Skipped ${file.name}: exceeds 5 MB limit.`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64 = String(reader.result || '').split(',')[1] || '';
+          uploadedFiles[sec].push({
+            section: sec,
+            name: file.name,
+            size: file.size,
+            mimeType: file.type || 'application/pdf',
+            base64: base64
+          });
+          renderFileChips(sec);
+        };
+        reader.readAsDataURL(file);
+      });
+      input.value = '';
+    }
+
+    function renderFileChips(sec) {
+      const box = document.querySelector(`.file-list[data-list-section="${sec}"]`);
+      if (!box) return;
+      const list = uploadedFiles[sec] || [];
+      box.innerHTML = list.map((f, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-blue-200 text-xs text-blue-900">
+          <span class="truncate max-w-[180px]">${escapeHtml(f.name)}</span>
+          <button type="button" data-rm-file="${sec}" data-rm-idx="${i}" class="text-red-500 hover:text-red-700 font-bold">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // DATA COLLECTION, DRAFT SAVE/LOAD & PRINT VIEW
+    // =========================================================================
+    function readTableRows(selector) {
+      const rows = [];
+      document.querySelectorAll(selector + ' tbody tr').forEach(tr => {
+        const obj = {};
+        let hasVal = false;
+        tr.querySelectorAll('input[data-k]').forEach(inp => {
+          obj[inp.getAttribute('data-k')] = inp.value.trim();
+          if (inp.value.trim()) hasVal = true;
+        });
+        if (hasVal) rows.push(obj);
+      });
+      return rows;
+    }
+
+    function collectFormData() {
+      const fd = new FormData(document.getElementById('casForm'));
+      const general = {};
+      fd.forEach((v, k) => { general[k] = v; });
+
+      const acadQual = [];
+      document.querySelectorAll('#acadQualBody tr').forEach((tr, i) => {
+        const row = { exam: ACAD_EXAMS[i] };
+        tr.querySelectorAll('input[data-k]').forEach(inp => row[inp.getAttribute('data-k')] = inp.value.trim());
+        acadQual.push(row);
+      });
+
+      const researchDegrees = [];
+      document.querySelectorAll('#researchDegBody tr').forEach((tr, i) => {
+        const row = { degree: RESEARCH_DEGREES[i] };
+        tr.querySelectorAll('input[data-k]').forEach(inp => row[inp.getAttribute('data-k')] = inp.value.trim());
+        researchDegrees.push(row);
+      });
+
+      const cat1Scores = Array.from(document.querySelectorAll('[data-cat1]')).map(i => parseFloat(i.value) || 0);
+      const cat2Scores = Array.from(document.querySelectorAll('[data-cat2]')).map(i => parseFloat(i.value) || 0);
+      const apiSummary = recalculateAPI();
+      apiSummary.cat3TwoStages = document.getElementById('cat3TwoStages').value.trim();
+
+      const cat3Tables = {};
+      CAT3_SECTIONS.forEach(sec => {
+        cat3Tables[sec.id] = readTableRows('#tbl_' + sec.id);
+      });
+
+      const allAttachments = [];
+      if (appConfig.enablePdfUpload) {
+        Object.keys(uploadedFiles).forEach(sec => {
+          (uploadedFiles[sec] || []).forEach(f => allAttachments.push(f));
+        });
+      }
+
+      return {
+        general,
+        acadQual,
+        researchDegrees,
+        teachingExp: readTableRows('#tbl_teachingExp'),
+        postHeld: readTableRows('#tbl_postHeld'),
+        orientation: readTableRows('#tbl_orientation'),
+        refresher12: readTableRows('#tbl_refresher12'),
+        refresher24: readTableRows('#tbl_refresher24'),
+        cat1Scores,
+        cat2Scores,
+        cat3Tables,
+        apiSummary,
+        partC: {
+          earlierDenied: general.earlierDenied || 'No',
+          deniedPost: general.deniedPost || '',
+          deniedYear: general.deniedYear || '',
+          disciplinaryAction: general.disciplinaryAction || 'No',
+          disciplinaryDetails: general.disciplinaryDetails || '',
+          otherAwards: readTableRows('#tbl_otherAwards'),
+          totalCertificates: general.totalCertificates || '',
+          enclosures: readTableRows('#tbl_enclosures'),
+          declDate: general.declDate || '',
+          declPlace: general.declPlace || ''
+        },
+        attachments: allAttachments
+      };
+    }
+
+    function saveDraft(silent) {
+      const data = collectFormData();
+      delete data.attachments; // Avoid blowing up localStorage with base64 PDFs
+      safeStorageSet(DRAFT_KEY, JSON.stringify(data));
+      if (!silent) showToast('Draft saved locally in your browser.');
+    }
+
+    function loadDraft() {
+      const raw = safeStorageGet(DRAFT_KEY);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.general) {
+          Object.keys(d.general).forEach(k => {
+            const radios = document.querySelectorAll(`input[type="radio"][name="${k}"]`);
+            if (radios.length) {
+              radios.forEach(r => { r.checked = (r.value === d.general[k]); });
+            } else {
+              const el = document.querySelector(`[name="${k}"]`);
+              if (el) el.value = d.general[k];
+            }
+          });
+        }
+        if (Array.isArray(d.acadQual)) {
+          document.querySelectorAll('#acadQualBody tr').forEach((tr, i) => {
+            const row = d.acadQual[i] || {};
+            tr.querySelectorAll('input[data-k]').forEach(inp => inp.value = row[inp.getAttribute('data-k')] || '');
+          });
+        }
+        if (Array.isArray(d.researchDegrees)) {
+          document.querySelectorAll('#researchDegBody tr').forEach((tr, i) => {
+            const row = d.researchDegrees[i] || {};
+            tr.querySelectorAll('input[data-k]').forEach(inp => inp.value = row[inp.getAttribute('data-k')] || '');
+          });
+        }
+        Object.keys(DYNAMIC_TABLES).forEach(k => {
+          if (Array.isArray(d[k]) && d[k].length) {
+            const tbody = document.querySelector('#tbl_' + k + ' tbody');
+            tbody.innerHTML = '';
+            d[k].forEach(r => addDynamicRow(k, r));
+          }
+        });
+        if (Array.isArray(d.cat1Scores)) {
+          document.querySelectorAll('[data-cat1]').forEach((inp, i) => { if (d.cat1Scores[i]) inp.value = d.cat1Scores[i]; });
+        }
+        if (Array.isArray(d.cat2Scores)) {
+          document.querySelectorAll('[data-cat2]').forEach((inp, i) => { if (d.cat2Scores[i]) inp.value = d.cat2Scores[i]; });
+        }
+        if (d.cat3Tables) {
+          CAT3_SECTIONS.forEach(sec => {
+            const rows = d.cat3Tables[sec.id];
+            if (Array.isArray(rows) && rows.length) {
+              const tbody = document.querySelector('#tbl_' + sec.id + ' tbody');
+              tbody.innerHTML = '';
+              rows.forEach(r => addCat3Row(sec.id, r));
+            }
+          });
+        }
+        if (d.apiSummary && d.apiSummary.cat3TwoStages) {
+          document.getElementById('cat3TwoStages').value = d.apiSummary.cat3TwoStages;
+        }
+        if (d.partC) {
+          if (Array.isArray(d.partC.otherAwards) && d.partC.otherAwards.length) {
+            const tb = document.querySelector('#tbl_otherAwards tbody'); tb.innerHTML = '';
+            d.partC.otherAwards.forEach(r => addDynamicRow('otherAwards', r));
+          }
+          if (Array.isArray(d.partC.enclosures) && d.partC.enclosures.length) {
+            const tb = document.querySelector('#tbl_enclosures tbody'); tb.innerHTML = '';
+            d.partC.enclosures.forEach(r => addDynamicRow('enclosures', r));
+          }
+        }
+        syncConditionalBoxes();
+        recalculateAPI();
+      } catch (e) {}
+    }
+
+    function buildPrintView(appId) {
+      const d = collectFormData();
+      const g = d.general;
+      const logoSrc = document.querySelector('header img').src;
+
+      const renderSimpleTable = (headers, rows, keys) => `
+        <table class="p-table">
+          <thead><tr><th>Sl.</th>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+          <tbody>
+            ${rows.length ? rows.map((r, i) => `<tr><td>${i+1}</td>${keys.map(k => `<td>${escapeHtml(r[k] || '')}</td>`).join('')}</tr>`).join('')
+              : `<tr><td colspan="${headers.length + 1}" style="text-align:center;color:#666;">Nil / Not Applicable</td></tr>`}
+          </tbody>
+        </table>`;
+
+      const html = `
+        <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px;">
+          <img src="${logoSrc}" style="height:54px;margin:0 auto 4px auto;display:block;" />
+          <div style="font-size:14pt;font-weight:700;">PBAS Proforma-cum-Application Format</div>
+          <div style="font-size:10.5pt;font-weight:700;">for promotion of teachers under Career Advancement Scheme 2010, w.e.f. 01.01.2009</div>
+          <div style="font-size:9.5pt;">(As per Notification by the Department of Higher and Technical Education, Government of Jharkhand: पत्रांक–05/वि01–87/2016–2083, दिनांक–15-12-2022)</div>
+          ${appId ? `<div style="font-size:10pt;margin-top:4px;"><strong>Online Application ID:</strong> ${escapeHtml(appId)}</div>` : ''}
+        </div>
+
+        <table class="p-table">
+          <tr><th style="width:32%;">Level of Promotion Applied For</th><td><strong>${escapeHtml(g.promotionLevel || 'Not Selected')}</strong></td></tr>
+          <tr><th>Name of University</th><td>${escapeHtml(g.universityName)}</td></tr>
+        </table>
+
+        <div class="p-sec">PART-A: GENERAL INFORMATION AND ACADEMIC BACKGROUND</div>
+        <table class="p-table">
+          <tr><td style="width:45%;">1. Name of applicant</td><td>${escapeHtml(g.applicantName)}</td></tr>
+          <tr><td>2. Father's Name</td><td>${escapeHtml(g.fathersName)}</td></tr>
+          <tr><td>3. Subject</td><td>${escapeHtml(g.subject)}</td></tr>
+          <tr><td>4. College/University Department</td><td>${escapeHtml(g.collegeDept)}</td></tr>
+          <tr><td>5. Date of substantive appointment (HRD, Govt. of Jharkhand)</td><td>${escapeHtml(g.substantiveDate)}</td></tr>
+          <tr><td>6. Date of last promotion recommended by Commission</td><td>${escapeHtml(g.lastPromotionDate)}</td></tr>
+          <tr><td>7. Current Designation &amp; Grade Pay</td><td>${escapeHtml(g.currentDesignation)}</td></tr>
+          <tr><td>8. Position &amp; Grade Pay applied under CAS</td><td>${escapeHtml(g.appliedPosition)}</td></tr>
+          <tr><td>9. Date of eligibility for promotion</td><td>${escapeHtml(g.eligibilityDate)}</td></tr>
+          <tr><td>10. Period of Assessment for Promotion</td><td>From: ${escapeHtml(g.assessmentFrom)} &nbsp;&nbsp; To: ${escapeHtml(g.assessmentTo)}</td></tr>
+          <tr><td>11. Date of Birth</td><td>${escapeHtml(g.dob)}</td></tr>
+          <tr><td>12. Sex / 13. Marital Status / 14. Nationality</td><td>${escapeHtml(g.sex)} / ${escapeHtml(g.maritalStatus)} / ${escapeHtml(g.nationality)}</td></tr>
+          <tr><td>15. Category (SC/ST/OBC/General)</td><td>${escapeHtml(g.category)}</td></tr>
+          <tr><td>16. Address for Correspondence</td><td>${escapeHtml([g.corrAddress, g.corrDistrict, g.corrState, g.corrPin].filter(Boolean).join(', '))}</td></tr>
+          <tr><td>17. Permanent Address</td><td>${escapeHtml([g.permAddress, g.permDistrict, g.permState, g.permPin].filter(Boolean).join(', '))}</td></tr>
+          <tr><td>18. Contact Number / 19. Email Id</td><td>${escapeHtml(g.contactNumber)} / ${escapeHtml(g.email)}</td></tr>
+        </table>
+
+        <div class="p-sub">20. Academic Qualifications (Matric till Post-Graduation)</div>
+        <table class="p-table">
+          <thead><tr><th>Examination</th><th>Board/University</th><th>Year</th><th>% Marks</th><th>Div./Grade</th><th>Subjects</th></tr></thead>
+          <tbody>${d.acadQual.map(r => `<tr><td>${escapeHtml(r.exam)}</td><td>${escapeHtml(r.board)}</td><td>${escapeHtml(r.year)}</td><td>${escapeHtml(r.marks)}</td><td>${escapeHtml(r.div)}</td><td>${escapeHtml(r.subjects)}</td></tr>`).join('')}</tbody>
+        </table>
+
+        <div class="p-sub">21. Research Degree(s)</div>
+        <table class="p-table">
+          <thead><tr><th>Degree</th><th>Title</th><th>Date of Award</th><th>University/Institute</th></tr></thead>
+          <tbody>${d.researchDegrees.map(r => `<tr><td>${escapeHtml(r.degree)}</td><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.univ)}</td></tr>`).join('')}</tbody>
+        </table>
+
+        <p style="margin:6px 0;"><strong>22. Period of Teaching Experience:</strong> ${escapeHtml(g.teachingYears || '0')} Years, ${escapeHtml(g.teachingMonths || '0')} Months</p>
+        <div class="p-sub">23. Details of Teaching Experience</div>
+        ${renderSimpleTable(['Univ./College/Dept.', 'Post', 'From', 'To', 'Remarks'], d.teachingExp, ['inst','post','from','to','remarks'])}
+
+        <p style="margin:4px 0;"><strong>24. Research Experience (excl. M.Phil/Ph.D.):</strong> ${escapeHtml(g.researchExpYears || 'Nil')} &nbsp;|&nbsp; <strong>25. Post-Doctoral Exp.:</strong> ${escapeHtml(g.postDocYears || 'Nil')}</p>
+        <p style="margin:4px 0;"><strong>26. Fields of Specialisation:</strong> (a) ${escapeHtml(g.specialisationA)} &nbsp; (b) ${escapeHtml(g.specialisationB)}</p>
+
+        <div class="p-sub">27. Post held after joining the University</div>
+        ${renderSimpleTable(['Univ./College/Dept.', 'Post', 'From', 'To', 'Nature of Duties', 'Total Period', 'Remarks'], d.postHeld, ['inst','post','from','to','duties','period','remarks'])}
+
+        <div class="p-sub">28(a). Orientation Course Details (Stage 1 to Stage 2)</div>
+        ${renderSimpleTable(['Course', 'Institution', 'Duration & Date', 'Sponsoring Agency'], d.orientation, ['course','inst','duration','agency'])}
+        <div class="p-sub">28(b). Refresher Course Details (Stage 1 to Stage 2)</div>
+        ${renderSimpleTable(['Course', 'Institution', 'Duration & Date', 'Sponsoring Agency'], d.refresher12, ['course','inst','duration','agency'])}
+        <div class="p-sub">28(c). Refresher / Workshops / FDP (Stage 2→3 or 3→4)</div>
+        ${renderSimpleTable(['Course', 'Institution', 'Duration & Date', 'Sponsoring Agency'], d.refresher24, ['course','inst','duration','agency'])}
+
+        <div class="p-sec p-break">PART-B: ACADEMIC PERFORMANCE INDICATORS (API)</div>
+        <div class="p-sub">CATEGORY I: Teaching, Learning and Evaluation Related Activities</div>
+        <table class="p-table">
+          <thead><tr><th>Sl.</th><th>Nature of Activity</th><th>Max/Yr</th><th>Annual Avg API</th></tr></thead>
+          <tbody>
+            ${CAT1_ITEMS.map((it, i) => `<tr><td>${it.sl}</td><td>${escapeHtml(it.text)}</td><td>${it.max}</td><td>${d.cat1Scores[i]}</td></tr>`).join('')}
+            <tr><th colspan="2">Total Score (Minimum Required = 75)</th><th>125</th><th>${d.apiSummary.cat1Total}</th></tr>
+          </tbody>
+        </table>
+
+        <div class="p-sub">CATEGORY II: Co-Curricular, Extension &amp; Professional Development</div>
+        <table class="p-table">
+          <thead><tr><th>Sl.</th><th>Nature of Activity</th><th>Max/Yr</th><th>Annual Avg API</th></tr></thead>
+          <tbody>
+            ${CAT2_ITEMS.map((it, i) => `<tr><td>${it.sl}</td><td>${escapeHtml(it.text)}</td><td>${it.max}</td><td>${d.cat2Scores[i]}</td></tr>`).join('')}
+            <tr><th colspan="2">Total Score (Minimum Required = 15)</th><th>50</th><th>${d.apiSummary.cat2Total}</th></tr>
+          </tbody>
+        </table>
+
+        <table class="p-table">
+          <tr><th>Total API Score Under Category I + II</th><th>Claimed by Applicant: ${d.apiSummary.cat1Plus2}</th><th>Verified by Principal/Registrar: __________</th></tr>
+        </table>
+
+        <div class="p-sec p-break">CATEGORY-III: RESEARCH AND ACADEMIC CONTRIBUTIONS</div>
+        ${CAT3_SECTIONS.map(sec => `
+          <div class="p-avoid">
+            <div class="p-sub">${escapeHtml(sec.title)}</div>
+            ${renderSimpleTable(sec.cols.map(c => c.label), d.cat3Tables[sec.id] || [], sec.cols.map(c => c.k))}
+          </div>
+        `).join('')}
+
+        <table class="p-table p-avoid">
+          <thead><tr><th>Sl.</th><th>Total API Score Under Category III (III A+B+C+D+E)</th><th>Claimed by Applicant</th><th>Verified by Principal/Registrar</th></tr></thead>
+          <tbody>
+            <tr><td>(i)</td><td>For Assessment Period</td><td><strong>${d.apiSummary.cat3Total}</strong></td><td></td></tr>
+            <tr><td>(ii)</td><td>Over two previous stages, taken together (if applicable)</td><td>${escapeHtml(d.apiSummary.cat3TwoStages)}</td><td></td></tr>
+          </tbody>
+        </table>
+
+        <div class="p-sec p-break">PART-C: OTHER RELEVANT INFORMATION</div>
+        <table class="p-table">
+          <tr><td style="width:55%;">1. Applied for any promotion earlier which was denied?</td><td>${escapeHtml(d.partC.earlierDenied)} ${d.partC.earlierDenied === 'Yes' ? `(Post: ${escapeHtml(d.partC.deniedPost)}, Year: ${escapeHtml(d.partC.deniedYear)})` : ''}</td></tr>
+          <tr><td>2. Any disciplinary action taken against you?</td><td>${escapeHtml(d.partC.disciplinaryAction)} ${d.partC.disciplinaryAction === 'Yes' ? `— ${escapeHtml(d.partC.disciplinaryDetails)}` : ''}</td></tr>
+        </table>
+        <div class="p-sub">3. Other Credentials / Significant Contributions / Awards</div>
+        ${renderSimpleTable(['Details (Year, Value etc.)'], d.partC.otherAwards, ['details'])}
+        <p style="margin:6px 0;"><strong>Total no. of Certificates / testimonials attached:</strong> ${escapeHtml(d.partC.totalCertificates || '0')}</p>
+        <div class="p-sub">List of Enclosures</div>
+        ${renderSimpleTable(['Document / Certificate Name'], d.partC.enclosures, ['docName'])}
+
+        <div class="p-avoid" style="margin-top:18px;border-top:1px solid #000;padding-top:10px;">
+          <p style="font-size:10pt;">Certified that the information furnished in the aforesaid paragraphs and the documentary evidence furnished are true and correct. For any omission and commission or wrong information, I shall be held solely responsible.</p>
+          <div style="display:flex;justify-content:space-between;margin-top:34px;">
+            <div><strong>Date:</strong> ${escapeHtml(d.partC.declDate)}<br/><strong>Place:</strong> ${escapeHtml(d.partC.declPlace)}</div>
+            <div style="text-align:right;padding-top:16px;"><strong>Signature of the Applicant</strong></div>
+          </div>
+        </div>
+      `;
+      document.getElementById('printSheet').innerHTML = html;
+    }
+
+    // =========================================================================
+    // NAVIGATION & EVENTS
+    // =========================================================================
+    function goToStep(idx) {
+      currentStep = Math.max(0, Math.min(totalSteps - 1, idx));
+      document.querySelectorAll('.form-step').forEach((s, i) => s.classList.toggle('hidden', i !== currentStep));
+      document.querySelectorAll('.step-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === currentStep);
+        if (i !== currentStep) b.classList.add('bg-slate-50');
+        else b.classList.remove('bg-slate-50');
+      });
+      document.getElementById('btnPrevStep').disabled = (currentStep === 0);
+      document.getElementById('btnNextStep').classList.toggle('hidden', currentStep === totalSteps - 1);
+      document.getElementById('stepCounter').textContent = `Step ${currentStep + 1} of ${totalSteps}`;
+      document.getElementById('progressBar').style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncConditionalBoxes() {
+      const deniedYes = document.querySelector('input[name="earlierDenied"][value="Yes"]').checked;
+      document.getElementById('deniedDetailsBox').classList.toggle('hidden', !deniedYes);
+      const discYes = document.querySelector('input[name="disciplinaryAction"][value="Yes"]').checked;
+      document.getElementById('disciplinaryDetailsBox').classList.toggle('hidden', !discYes);
+    }
+
+    function bindEvents() {
+      // Step tabs
+      document.getElementById('stepNav').addEventListener('click', e => {
+        const btn = e.target.closest('.step-btn');
+        if (btn) goToStep(parseInt(btn.getAttribute('data-step'), 10));
+      });
+      document.getElementById('btnPrevStep').addEventListener('click', () => goToStep(currentStep - 1));
+      document.getElementById('btnNextStep').addEventListener('click', () => { saveDraft(true); goToStep(currentStep + 1); });
+
+      // Same address copy
+      document.getElementById('sameAddressCheck').addEventListener('change', e => {
+        if (e.target.checked) {
+          document.getElementById('permAddress').value = document.getElementById('corrAddress').value;
+          document.getElementById('permDistrict').value = document.getElementById('corrDistrict').value;
+          document.getElementById('permState').value = document.getElementById('corrState').value;
+          document.getElementById('permPin').value = document.getElementById('corrPin').value;
+        }
+      });
+
+      // Delegated clicks for Add Row, Delete Row, Remove File
+      document.getElementById('casForm').addEventListener('click', e => {
+        const addDyn = e.target.closest('[data-add-table]');
+        if (addDyn) { addDynamicRow(addDyn.getAttribute('data-add-table')); return; }
+
+        const addC3 = e.target.closest('[data-add-cat3]');
+        if (addC3) { addCat3Row(addC3.getAttribute('data-add-cat3')); return; }
+
+        const delBtn = e.target.closest('.del-row-btn');
+        if (delBtn) {
+          const tbody = delBtn.closest('tbody');
+          if (tbody.children.length > 1) {
+            delBtn.closest('tr').remove();
+            renumberRows(tbody);
+            recalculateAPI();
+          } else {
+            delBtn.closest('tr').querySelectorAll('input').forEach(i => i.value = '');
+            recalculateAPI();
+          }
+          return;
+        }
+
+        const rmFile = e.target.closest('[data-rm-file]');
+        if (rmFile) {
+          const sec = rmFile.getAttribute('data-rm-file');
+          const idx = parseInt(rmFile.getAttribute('data-rm-idx'), 10);
+          if (uploadedFiles[sec]) {
+            uploadedFiles[sec].splice(idx, 1);
+            renderFileChips(sec);
+          }
+        }
+      });
+
+      // Delegated input listeners
+      document.getElementById('casForm').addEventListener('input', e => {
+        if (e.target.classList.contains('api-trigger')) recalculateAPI();
+      });
+      document.getElementById('casForm').addEventListener('change', e => {
+        if (e.target.matches('input[type="file"][data-upload-section]')) handleFileSelect(e.target);
+        if (e.target.name === 'earlierDenied' || e.target.name === 'disciplinaryAction') syncConditionalBoxes();
+      });
+
+      // Draft & Print Buttons
+      document.getElementById('btnSaveDraftTop').addEventListener('click', () => saveDraft(false));
+      document.getElementById('btnClearDraft').addEventListener('click', () => {
+        safeStorageRemove(DRAFT_KEY);
+        document.getElementById('casForm').reset();
+        uploadedFiles = {};
+        document.querySelectorAll('.file-list').forEach(el => el.innerHTML = '');
+        recalculateAPI();
+        showToast('Form reset & saved draft cleared.');
+      });
+
+      const doPrint = () => {
+        buildPrintView(lastSubmittedRecord ? lastSubmittedRecord.applicationId : '');
+        window.print();
+      };
+      document.getElementById('btnPrintTop').addEventListener('click', doPrint);
+      document.getElementById('btnPrintFinal').addEventListener('click', doPrint);
+      document.getElementById('btnPrintFromSuccess').addEventListener('click', doPrint);
+
+      // Admin Modal
+      const adminModal = document.getElementById('adminModal');
+      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinError').classList.add('hidden');
+        document.getElementById('adminPinView').classList.remove('hidden');
+        document.getElementById('adminControlsView').classList.add('hidden');
+        adminModal.classList.remove('hidden');
+        adminModal.classList.add('flex');
+      });
+      document.getElementById('btnCloseAdmin').addEventListener('click', () => {
+        adminModal.classList.add('hidden'); adminModal.classList.remove('flex');
+      });
+      document.getElementById('btnLockAdmin').addEventListener('click', () => {
+        document.getElementById('adminControlsView').classList.add('hidden');
+        document.getElementById('adminPinView').classList.remove('hidden');
+      });
+      document.getElementById('btnUnlockAdmin').addEventListener('click', () => {
+        const pin = document.getElementById('adminPinInput').value.trim();
+        if (pin !== appConfig.adminPin) {
+          document.getElementById('adminPinError').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('adminPinError').classList.add('hidden');
+        document.getElementById('adminPinView').classList.add('hidden');
+        document.getElementById('adminControlsView').classList.remove('hidden');
+        document.getElementById('adminUploadToggle').checked = !!appConfig.enablePdfUpload;
+        document.getElementById('adminScriptUrl').value = appConfig.scriptUrl || '';
+      });
+      document.getElementById('btnSaveAdmin').addEventListener('click', async () => {
+        const newToggle = document.getElementById('adminUploadToggle').checked;
+        const newUrl = document.getElementById('adminScriptUrl').value.trim();
+        appConfig.enablePdfUpload = newToggle;
+        appConfig.scriptUrl = newUrl;
+        safeStorageSet(CONFIG_KEY, JSON.stringify({ enablePdfUpload: newToggle, scriptUrl: newUrl }));
+        applyUploadVisibility();
+
+        if (newUrl && newUrl.startsWith('https://')) {
+          try {
+            const res = await fetch(newUrl, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'updateConfig', pin: appConfig.adminPin, enablePdfUpload: newToggle })
+            });
+            const data = await res.json();
+            if (data && data.ok) {
+              showToast(`Saved & synced to Google Sheet: PDF Uploads ${newToggle ? 'ENABLED' : 'DISABLED'}.`);
+            } else {
+              showToast('Saved locally. Check Apps Script PIN/URL for remote sync.');
+            }
+          } catch (err) {
+            showToast(`Saved locally (PDF Uploads ${newToggle ? 'ON' : 'OFF'}). Remote sync works when hosted live.`);
+          }
+        } else {
+          showToast(`Admin setting updated: PDF Uploads ${newToggle ? 'ENABLED' : 'DISABLED'}.`);
+        }
+        adminModal.classList.add('hidden'); adminModal.classList.remove('flex');
+      });
+
+      // Success Modal
+      document.getElementById('btnCloseSuccess').addEventListener('click', () => {
+        document.getElementById('successModal').classList.add('hidden');
+        document.getElementById('successModal').classList.remove('flex');
+      });
+      document.getElementById('btnDownloadJson').addEventListener('click', () => {
+        if (!lastSubmittedRecord) return;
+        const blob = new Blob([JSON.stringify(lastSubmittedRecord, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${lastSubmittedRecord.applicationId || 'CAS2010_Application'}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Form Submit
+      document.getElementById('casForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const data = collectFormData();
+        if (!data.general.promotionLevel) { showToast('Please select Level of Promotion in Step 1.'); goToStep(0); return; }
+        if (!data.general.applicantName || !data.general.subject) { showToast('Please fill Applicant Name & Subject in Step 1.'); goToStep(0); return; }
+        if (!document.getElementById('declarationCheck').checked) { showToast('Please tick the Applicant Declaration checkbox.'); return; }
+
+        const submitBtn = document.getElementById('btnSubmitForm');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        let appId = 'GNC-CAS-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+        let storageNote = 'Preview Mode: No Google Apps Script URL configured yet. Use "Print / Save Official PDF" or connect Code.gs in Admin Controls to save directly to Google Sheets & Drive.';
+
+        if (appConfig.scriptUrl && appConfig.scriptUrl.startsWith('https://')) {
+          try {
+            const res = await fetch(appConfig.scriptUrl, { method: 'POST', body: JSON.stringify(data) });
+            const out = await res.json();
+            if (out && out.ok) {
+              appId = out.applicationId || appId;
+              storageNote = `Saved to College Google Sheet (${out.filesSaved || 0} file(s) uploaded to Google Drive).`;
+            } else {
+              storageNote = 'Could not reach Google Sheet backend; local copy generated below so you can still print/save PDF.';
+            }
+          } catch (err) {
+            storageNote = 'Could not reach Google Sheet backend from this browser context; local copy generated below so you can still print/save PDF.';
+          }
+        }
+
+        lastSubmittedRecord = Object.assign({ applicationId: appId }, data);
+        delete lastSubmittedRecord.attachments;
+        saveDraft(true);
+
+        document.getElementById('resAppId').textContent = appId;
+        document.getElementById('resName').textContent = data.general.applicantName;
+        document.getElementById('resCat12').textContent = data.apiSummary.cat1Plus2;
+        document.getElementById('resCat3').textContent = data.apiSummary.cat3Total;
+        document.getElementById('resStorageNote').textContent = storageNote;
+
+        const sm = document.getElementById('successModal');
+        sm.classList.remove('hidden'); sm.classList.add('flex');
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit CAS 2010 Application';
+      });
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    (function init() {
+      // Load saved admin overrides if any
+      const savedCfg = safeStorageGet(CONFIG_KEY);
+      if (savedCfg) {
+        try { Object.assign(appConfig, JSON.parse(savedCfg)); } catch (e) {}
+      }
+      // Set default declaration date = today
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('declDate').value = today;
+
+      buildStaticTables();
+      bindEvents();
+      loadDraft();
+      applyUploadVisibility();
+      recalculateAPI();
+      fetchRemoteConfig();
+    })();
+  </script>
+</body>
+</html>
