@@ -635,7 +635,7 @@
       <!-- PIN Gate -->
       <div id="adminPinView" class="space-y-3">
         <p class="text-xs text-slate-600">Enter Admin PIN to enable/disable PDF uploads or configure the Google Sheets backend.</p>
-        <input id="adminPinInput" type="password" class="input-field" placeholder="Enter Admin PIN (default: GNC@2026)" />
+        <input id="adminPinInput" type="password" class="input-field" placeholder="Enter Admin PIN" />
         <p id="adminPinError" class="text-xs text-red-600 hidden">Incorrect Admin PIN.</p>
         <button type="button" id="btnUnlockAdmin" class="w-full py-2 text-sm font-semibold rounded-lg bg-blue-900 hover:bg-blue-800 text-white transition">Unlock Admin Panel</button>
       </div>
@@ -702,7 +702,7 @@
     // ADMIN DEFAULT CONFIGURATION (Edit scriptUrl after deploying Code.gs)
     // =========================================================================
     const DEFAULT_CONFIG = {
-      scriptUrl: '',           // Paste your deployed Google Apps Script Web App URL here
+      scriptUrl: 'https://script.google.com/macros/s/AKfycbydfrt27JrUMv5f4GEoynjjInKZgF8EdmjkRoJ_7JbBBuBxCANEY1KjEw5yfK6yKGUeNA/exec', // Deployed Google Apps Script Web App URL
       enablePdfUpload: true,   // Set false to disable PDF/certificate upload boxes by default
       adminPin: 'GNC@2026'     // Secret Admin PIN for in-page Admin Controls
     };
@@ -1812,7 +1812,11 @@
       // Load saved admin overrides if any
       const savedCfg = safeStorageGet(CONFIG_KEY);
       if (savedCfg) {
-        try { Object.assign(appConfig, JSON.parse(savedCfg)); } catch (e) {}
+        try {
+          const parsed = JSON.parse(savedCfg);
+          if (typeof parsed.enablePdfUpload === 'boolean') appConfig.enablePdfUpload = parsed.enablePdfUpload;
+          if (parsed.scriptUrl && parsed.scriptUrl.startsWith('https://')) appConfig.scriptUrl = parsed.scriptUrl;
+        } catch (e) {}
       }
       // Set default declaration date = today
       const today = new Date().toISOString().split('T')[0];
